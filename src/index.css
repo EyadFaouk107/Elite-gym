@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;700&family=Inter:wght@300;400;700;900&family=Cairo:wght@400;700;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Bebas Neue", "Oswald", sans-serif;
+  --font-cairo: "Cairo", sans-serif;
+  
+  --color-gym-dark: #0B0B0D;
+  --color-gym-card: #15171C;
+  --color-gym-accent: #F97316;
+  --color-gym-orange: #EA580C;
+  --color-gym-premium: #D4A017;
+}
+
+/* Base style resets according to Elite Gym luxurious dark branding */
+html, body {
+  background-color: #0B0B0D;
+  color: #F5F5F5;
+  font-family: "Inter", sans-serif;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Container borders */
+.border-thin-white {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Custom premium glows */
+.glow-orange {
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.45);
+}
+
+.glow-gold {
+  box-shadow: 0 0 20px rgba(212, 160, 23, 0.3);
+}
+
+/* Custom scrollbar matching Orange Accent theme */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0B0D;
+}
+::-webkit-scrollbar-thumb {
+  background: #F97316;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #EA580C;
+}
+

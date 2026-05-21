@@ -1,0 +1,6 @@
+{
+  "name": "Gym Tech - جيم تك",
+  "description": "Premium 24/7 Egyptian gym platform featuring a cinematic landing page, bilingual support, interactive BMI & workout tracker, AI Fitness Coach, and full member & admin dashboards.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
