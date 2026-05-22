@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { Member, Trainer, BlogPost, GalleryItem, Lead, ChatMessage } from "./types";
-import { initialTrainers, initialBlogs, initialGallery } from "./copy";
+import React, { createContext, useContext, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { Member, Trainer, BlogPost, GalleryItem, Lead } from "./types";
+import { useGymStore } from "./store/gymStore";
 
 interface GymContextType {
   language: 'en' | 'ar';
@@ -14,7 +15,7 @@ interface GymContextType {
   isAdmin: boolean;
   setIsAdmin: (isAdmin: boolean) => void;
   
-  // Global simulated database
+  // Database
   members: Member[];
   addMember: (member: Omit<Member, 'id'>) => void;
   updateMember: (id: string, member: Partial<Member>) => void;
@@ -48,245 +49,146 @@ interface GymContextType {
 
 const GymContext = createContext<GymContextType | undefined>(undefined);
 
-const initialMembers: Member[] = [
-  {
-    id: "m1",
-    name: "Mohamed El-Sawy",
-    nameAr: "محمد الصاوي",
-    email: "sawy.champion@gmail.com",
-    phone: "201023456789",
-    status: 'active',
-    planType: 'quarterly',
-    startDate: "2026-04-01",
-    endDate: "2026-07-01",
-    paymentHistory: [
-      { id: "p1", amount: 1200, date: "2026-04-01", method: "InstaPay" }
-    ],
-    attendanceLogs: ["2026-05-10", "2026-05-12", "2026-05-15", "2026-05-18", "2026-05-20"],
-    weightHistory: [
-      { date: "2026-04-01", weight: 88, bodyFat: 24, muscleMass: 35 },
-      { date: "2026-05-01", weight: 85, bodyFat: 21, muscleMass: 36.2 },
-      { date: "2026-05-20", weight: 83.5, bodyFat: 19.5, muscleMass: 36.8 }
-    ],
-    loggedWorkouts: [
-      { id: "w1", date: "2026-05-20", title: "Heavy Push Workout", duration: 75, notes: "Felt super strong, bench pressed 90kg for 6 reps!" }
-    ],
-    goals: ["Lose 5kg fat", "Reach 100kg Bench Press", "Attend 4 times a week"]
-  },
-  {
-    id: "m2",
-    name: "Sarah Hegazi",
-    nameAr: "سارة حجازي",
-    email: "sarah.hegazi5@outlook.com",
-    phone: "201198765432",
-    status: 'active',
-    planType: 'monthly',
-    startDate: "2026-05-10",
-    endDate: "2026-06-10",
-    paymentHistory: [
-      { id: "p2", amount: 500, date: "2026-05-10", method: "Vodafone Cash" }
-    ],
-    attendanceLogs: ["2026-05-11", "2026-05-13", "2026-05-16", "2026-05-19"],
-    weightHistory: [
-      { date: "2026-05-10", weight: 68, bodyFat: 28, muscleMass: 22 }
-    ],
-    loggedWorkouts: [
-      { id: "w2", date: "2026-05-19", title: "Full Body Burner", duration: 60, notes: "Completed Yasmin's metabolic routine." }
-    ],
-    goals: ["Increase metabolic capacity", "Tone shoulder line"]
-  },
-  {
-    id: "m3",
-    name: "Yasser Abdelhady",
-    nameAr: "ياسر عبد الهادي",
-    email: "yasser.hady@company.eg",
-    phone: "201211112222",
-    status: 'expired',
-    planType: 'annual',
-    startDate: "2025-05-01",
-    endDate: "2026-05-01",
-    paymentHistory: [
-      { id: "p3", amount: 3500, date: "2025-05-01", method: "Cash" }
-    ],
-    attendanceLogs: ["2025-06-01", "2025-08-10"],
-    weightHistory: [{ date: "2025-05-01", weight: 105, bodyFat: 32, muscleMass: 38 }],
-    loggedWorkouts: [],
-    goals: ["Lower visceral fat"]
-  }
-];
-
-const initialLeads: Lead[] = [
-  { id: "l1", name: "Karim Roushdy", phone: "201088887777", planInterest: "3 Months", date: "2026-05-20", status: "new" },
-  { id: "l2", name: "Mayar Refaat", phone: "201144445555", planInterest: "Monthly", date: "2026-05-19", status: "contacted" }
-];
-
 export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguage] = useState<'en' | 'ar'>('ar'); // Default to Arabic for native branding
-  const [activeTab, setActiveTab] = useState<string>('home');
-  const [currentUser, setCurrentUser] = useState<Member | null>(null);
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const store = useGymStore();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  // States with Local Mock DB
-  const [members, setMembers] = useState<Member[]>(() => {
-    const saved = localStorage.getItem("gt_members");
-    return saved ? JSON.parse(saved) : initialMembers;
-  });
+  const getActiveTab = () => {
+    const raw = location.pathname.split("/")[1] || "home";
+    if (raw === "") return "home";
+    if (raw === "blog" || raw === "blogs") return "blog"; // unify naming
+    return raw;
+  };
 
-  const [trainers, setTrainers] = useState<Trainer[]>(() => {
-    const saved = localStorage.getItem("gt_trainers");
-    return saved ? JSON.parse(saved) : initialTrainers;
-  });
+  const activeTab = getActiveTab();
 
-  const [blogs, setBlogs] = useState<BlogPost[]>(() => {
-    const saved = localStorage.getItem("gt_blogs");
-    return saved ? JSON.parse(saved) : initialBlogs;
-  });
-
-  const [gallery, setGallery] = useState<GalleryItem[]>(() => {
-    const saved = localStorage.getItem("gt_gallery");
-    return saved ? JSON.parse(saved) : initialGallery;
-  });
-
-  const [leads, setLeads] = useState<Lead[]>(() => {
-    const saved = localStorage.getItem("gt_leads");
-    return saved ? JSON.parse(saved) : initialLeads;
-  });
-
-  // Sync to local storage
+  // Load backend content on boot
   useEffect(() => {
-    localStorage.setItem("gt_members", JSON.stringify(members));
-  }, [members]);
+    store.initializeStore();
+  }, []);
 
-  useEffect(() => {
-    localStorage.setItem("gt_trainers", JSON.stringify(trainers));
-  }, [trainers]);
-
-  useEffect(() => {
-    localStorage.setItem("gt_blogs", JSON.stringify(blogs));
-  }, [blogs]);
-
-  useEffect(() => {
-    localStorage.setItem("gt_gallery", JSON.stringify(gallery));
-  }, [gallery]);
-
-  useEffect(() => {
-    localStorage.setItem("gt_leads", JSON.stringify(leads));
-  }, [leads]);
-
-  // If a member logs in, let's keep their context sync'd up
-  useEffect(() => {
-    if (currentUser) {
-      const fresh = members.find(m => m.id === currentUser.id);
-      if (fresh) {
-        setCurrentUser(fresh);
-      }
+  const setActiveTab = (tab: string) => {
+    if (tab === "home") {
+      navigate("/");
+    } else if (tab === "blog") {
+      navigate("/blogs");
+    } else {
+      navigate(`/${tab}`);
     }
-  }, [members]);
-
-  // CRUD Operations
-  const addMember = (m: Omit<Member, 'id'>) => {
-    const id = "m_" + Date.now();
-    setMembers(prev => [...prev, { ...m, id }]);
   };
 
-  const updateMember = (id: string, updated: Partial<Member>) => {
-    setMembers(prev => prev.map(m => m.id === id ? { ...m, ...updated } : m));
+  const addMember = async (member: Omit<Member, 'id'>) => {
+    await store.registerMember(member);
   };
 
-  const deleteMember = (id: string) => {
-    setMembers(prev => prev.filter(m => m.id !== id));
+  const updateMember = async (id: string, updates: Partial<Member>) => {
+    await store.updateMemberDetails(id, updates);
   };
 
-  const addTrainer = (t: Omit<Trainer, 'id'>) => {
-    const id = "t_" + Date.now();
-    setTrainers(prev => [...prev, { ...t, id }]);
+  const deleteMember = async (id: string) => {
+    await store.deleteMemberFromGym(id);
   };
 
-  const updateTrainer = (id: string, updated: Partial<Trainer>) => {
-    setTrainers(prev => prev.map(t => t.id === id ? { ...t, ...updated } : t));
+  const addTrainer = async (trainer: Omit<Trainer, 'id'>) => {
+    await store.createNewTrainer(trainer);
   };
 
-  const deleteTrainer = (id: string) => {
-    setTrainers(prev => prev.filter(t => t.id !== id));
+  const updateTrainer = async (id: string, updates: Partial<Trainer>) => {
+    await store.updateTrainerDetails(id, updates);
   };
 
-  const addBlog = (b: Omit<BlogPost, 'id'>) => {
-    const id = "b_" + Date.now();
-    setBlogs(prev => [...prev, { ...b, id }]);
+  const deleteTrainer = async (id: string) => {
+    await store.deleteTrainerFromGym(id);
   };
 
-  const updateBlog = (id: string, updated: Partial<BlogPost>) => {
-    setBlogs(prev => prev.map(b => b.id === id ? { ...b, ...updated } : b));
+  const addBlog = async (blog: Omit<BlogPost, 'id'>) => {
+    await store.createNewBlog(blog);
   };
 
-  const deleteBlog = (id: string) => {
-    setBlogs(prev => prev.filter(b => b.id !== id));
+  const updateBlog = async (id: string, updates: Partial<BlogPost>) => {
+    // Blogs don't have severe editing constraints on backend yet, we mock updating by local filter
+    const updatedBlogs = store.blogs.map(b => b.id === id ? { ...b, ...updates } : b);
+    useGymStore.setState({ blogs: updatedBlogs });
   };
 
-  const addGalleryItem = (gi: Omit<GalleryItem, 'id'>) => {
-    const id = "g_" + Date.now();
-    setGallery(prev => [...prev, { ...gi, id }]);
+  const deleteBlog = async (id: string) => {
+    await store.deleteBlogFromGym(id);
   };
 
-  const deleteGalleryItem = (id: string) => {
-    setGallery(prev => prev.filter(g => g.id !== id));
+  const addGalleryItem = async (item: Omit<GalleryItem, 'id'>) => {
+    await store.uploadGalleryImage(item);
   };
 
-  const addLead = (l: Omit<Lead, 'id' | 'date' | 'status'>) => {
-    const id = "l_" + Date.now();
-    const date = new Date().toISOString().split("T")[0];
-    setLeads(prev => [...prev, { ...l, id, date, status: 'new' }]);
+  const deleteGalleryItem = async (id: string) => {
+    await store.deleteGalleryImage(id);
   };
 
-  const updateLead = (id: string, updated: Partial<Lead>) => {
-    setLeads(prev => prev.map(l => l.id === id ? { ...l, ...updated } : l));
+  const addLead = async (lead: Omit<Lead, 'id' | 'date' | 'status'>) => {
+    await store.submitNewLead(lead);
   };
 
-  const deleteLead = (id: string) => {
-    setLeads(prev => prev.filter(l => l.id !== id));
+  const updateLead = async (id: string, updates: Partial<Lead>) => {
+    await store.updateLeadDetails(id, updates);
   };
 
-  const logAttendance = (memberId: string) => {
-    const today = new Date().toISOString().split("T")[0];
-    setMembers(prev => prev.map(m => {
-      if (m.id === memberId) {
-        if (m.attendanceLogs.includes(today)) return m; // Allow once per day
-        return {
-          ...m,
-          attendanceLogs: [...m.attendanceLogs, today]
-        };
-      }
-      return m;
-    }));
+  const deleteLead = async (id: string) => {
+    await store.deleteLeadFromGym(id);
   };
 
+  const logAttendance = async (memberId: string) => {
+    await store.recordAttendance(memberId);
+  };
+
+  // Legacy login support helper that updates store attributes safely
   const login = (user: Member) => {
-    setCurrentUser(user);
+    useGymStore.setState({ currentUser: user });
   };
 
   const logout = () => {
-    setCurrentUser(null);
-    setIsAdmin(false);
+    store.logoutUser();
   };
 
   const setAdminMode = (adminMode: boolean) => {
-    setIsAdmin(adminMode);
+    useGymStore.setState({ isAdmin: adminMode });
   };
 
   return (
-    <GymContext.Provider value={{
-      language, setLanguage,
-      activeTab, setActiveTab,
-      currentUser, setCurrentUser,
-      isAdmin, setIsAdmin,
-      members, addMember, updateMember, deleteMember,
-      trainers, addTrainer, updateTrainer, deleteTrainer,
-      blogs, addBlog, updateBlog, deleteBlog,
-      gallery, addGalleryItem, deleteGalleryItem,
-      leads, addLead, updateLead, deleteLead,
-      logAttendance,
-      login, logout, setAdminMode
-    }}>
+    <GymContext.Provider
+      value={{
+        language: store.language,
+        setLanguage: store.setLanguage,
+        activeTab,
+        setActiveTab,
+        currentUser: store.currentUser,
+        setCurrentUser: (user) => useGymStore.setState({ currentUser: user }),
+        isAdmin: store.isAdmin,
+        setIsAdmin: (admin) => useGymStore.setState({ isAdmin: admin }),
+        members: store.members,
+        addMember,
+        updateMember,
+        deleteMember,
+        trainers: store.trainers,
+        addTrainer,
+        updateTrainer,
+        deleteTrainer,
+        blogs: store.blogs,
+        addBlog,
+        updateBlog,
+        deleteBlog,
+        gallery: store.gallery,
+        addGalleryItem,
+        deleteGalleryItem,
+        leads: store.leads,
+        addLead,
+        updateLead,
+        deleteLead,
+        logAttendance,
+        login,
+        logout,
+        setAdminMode
+      }}
+    >
       {children}
     </GymContext.Provider>
   );
@@ -294,6 +196,8 @@ export const GymProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
 export const useGym = () => {
   const context = useContext(GymContext);
-  if (!context) throw new Error("useGym must be used inside a GymProvider");
+  if (context === undefined) {
+    throw new Error("useGym must be used within a GymProvider");
+  }
   return context;
 };

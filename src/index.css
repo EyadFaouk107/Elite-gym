@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;700&family=Inter:wght@300;400;700;900&family=Cairo:wght@400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;700&family=Inter:wght@300;400;700;900&family=Cairo:wght@400;500;700;900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Cairo", system-ui, sans-serif;
   --font-display: "Bebas Neue", "Oswald", sans-serif;
   --font-cairo: "Cairo", sans-serif;
   
@@ -13,31 +13,78 @@
   --color-gym-premium: #D4A017;
 }
 
+/* Animations mapping for CSS classes */
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.25;
+    box-shadow: 0 0 15px rgba(249, 115, 22, 0.15);
+  }
+  50% {
+    opacity: 0.6;
+    box-shadow: 0 0 25px rgba(249, 115, 22, 0.35);
+  }
+}
+
+/* Utility classes for premium dashboard styling */
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.glow-orange {
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.35);
+}
+
+.glow-gold {
+  box-shadow: 0 0 20px rgba(212, 160, 23, 0.25);
+}
+
+.pulse-glow {
+  animation: pulseGlow 3s infinite ease-in-out;
+}
+
+.glass-card {
+  background: rgba(21, 23, 28, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
 /* Base style resets according to Elite Gym luxurious dark branding */
 html, body {
   background-color: #0B0B0D;
   color: #F5F5F5;
-  font-family: "Inter", sans-serif;
+  font-family: "Inter", "Cairo", sans-serif;
   overflow-x: hidden;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Container borders */
-.border-thin-white {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-/* Custom premium glows */
-.glow-orange {
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.45);
-}
-
-.glow-gold {
-  box-shadow: 0 0 20px rgba(212, 160, 23, 0.3);
-}
-
-/* Custom scrollbar matching Orange Accent theme */
+/* CSS Scrollbar matching Orange Accent theme */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -52,3 +99,25 @@ html, body {
   background: #EA580C;
 }
 
+/* Accessible outline and custom styles */
+*:focus-visible {
+  outline: 2px solid #F97316;
+  outline-offset: 2px;
+}
+
+/* Reduce motion access compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: initial !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+  .animate-fade-in {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
